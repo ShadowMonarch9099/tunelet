@@ -71,7 +71,8 @@ jobs:
             # WiX (.msi) can't target ARM64, so ARM64 ships the .exe installer only.
             args: "--target aarch64-pc-windows-msvc --bundles nsis"
           - name: macOS (Apple Silicon + Intel)
-            os: macos-latest
+            # Intel: GitHub's Apple Silicon Macs had none free (jobs were cancelled).
+            os: macos-15-intel
             arch: macos-universal
             # One universal app that runs natively on both kinds of Mac.
             rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
