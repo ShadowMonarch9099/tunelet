@@ -45,6 +45,15 @@ jobs:
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
+  # Quick check that needs no build: does our AppleScript match today's Spotify?
+  spotify-script:
+    name: Spotify script (Mac)
+    runs-on: macos-15-intel
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/macos-spotify.sh
+
   build:
     name: ${{ matrix.name }}
     needs: release
@@ -94,6 +103,7 @@ jobs:
         with:
           workspaces: "./src-tauri -> target"
           key: ${{ matrix.target }}
+          cache-on-failure: true
 
       - run: npm ci
 
@@ -128,6 +138,7 @@ jobs:
             smoke/*.log
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: tunelet-${{ matrix.arch }}
           path: |

@@ -9,7 +9,9 @@ mkdir -p "$out"
 failed=0
 pass() { echo "PASS  $1"; }
 fail() { echo "FAIL  $1"; failed=1; }
-shot() { screencapture -x "$out/$1.png" || true; }
+shot() { limit 20 screencapture -x "$out/$1.png" || true; }
+# Never let one stuck command (say, behind a dialog) eat the whole run.
+limit() { perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; }
 
 echo "macOS $(sw_vers -productVersion) $(uname -m)"
 swiftc -O "$here/macos-smoke.swift" -o "$out/ui" || exit 1
@@ -21,9 +23,7 @@ codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q "com.apple.secur
   && pass "may ask to control Spotify" || fail "Apple Events entitlement is missing"
 
 # --- the script that reads what's playing has to compile ---
-brew install --cask spotify >/dev/null 2>&1
-sed -n '/const READ: &str = r#"/,/"#;/p' "$here/../src-tauri/src/media.rs" | sed -e '1s/.*r#"//' -e '$s/"#;.*//' > "$out/read.applescript"
-osacompile -o "$out/read.scpt" "$out/read.applescript" && pass "Spotify script compiles" || fail "Spotify script doesn't compile"
+bash "$here/macos-spotify.sh" "$out" || failed=1
 
 # --- the bubble shows up ---
 open -a TextEdit; sleep 3
@@ -37,7 +37,7 @@ pass "bubble is on screen (${w}x$h)"
 grep -q "panel: ready" "$log" && pass "window set up" || fail "window setup didn't finish"
 
 # --- clicking it opens the menu, without leaving the app you're in ---
-osascript -e 'tell application "TextEdit" to activate'; sleep 1
+limit 30 osascript -e 'tell application "TextEdit" to activate'; sleep 1
 before="$("$ui" front)"
 "$ui" click $((x + w / 2)) $((y + h / 2)); sleep 2
 read -r _ _ w2 _ <<< "$("$ui" bounds)"
@@ -53,7 +53,8 @@ shot 3-closed
 [ "${w3:-0}" = "$w" ] && pass "Esc closes the menu" || fail "Esc didn't close the menu (${w3:-?} wide)"
 
 # --- with Spotify open, macOS must ask for permission, not refuse outright ---
-open -g -a Spotify; sleep 12
+limit 45 open -g -a Spotify || fail "Spotify didn't open"
+sleep 12
 shot 4-spotify
 if grep -q -- "-1743" "$log"; then fail "macOS refused to let Tunelet control Spotify"; else pass "Spotify access not refused"; fi
 
