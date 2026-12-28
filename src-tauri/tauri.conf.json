@@ -25,6 +25,7 @@
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "focus": false,
+        "acceptFirstMouse": true,
         "visible": false,
         "center": true
       }
@@ -45,6 +46,7 @@
     },
     "macOS": {
       "signingIdentity": "-",
+      "entitlements": "Entitlements.plist",
       "minimumSystemVersion": "11.0"
     },
     "shortDescription": "Spotify mini-player",

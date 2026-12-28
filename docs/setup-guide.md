@@ -161,5 +161,5 @@ You never need to reinstall, on Windows or Mac. When a new version is out, a **g
 |---|---|
 | "Tunelet can't be opened" / "Apple could not verify…" | See Part 1, step 3: **Privacy & Security → Open Anyway** (macOS 15+) or right-click → **Open** (older). |
 | "Tunelet is damaged and can't be opened" | In Terminal: `xattr -cr /Applications/Tunelet.app`, then open it again. |
-| Bubble stays on **"Nothing playing"** while Spotify plays | You may have clicked **Don't Allow** on the "control Spotify" prompt. Open **System Settings → Privacy & Security → Automation → Tunelet** and turn on **Spotify**, then restart Tunelet. |
+| **"Can't control Spotify"**, or the bubble stays on "Nothing playing" while Spotify plays | You may have clicked **Don't Allow** on the "control Spotify" prompt. Open **System Settings → Privacy & Security → Automation → Tunelet** and turn on **Spotify**. If Tunelet isn't listed there, quit it, run `tccutil reset AppleEvents com.tunelet.app` in Terminal, and open it again; macOS asks again. |
 | Lost the widget | Press `⌃⌥S`, or click the Tunelet icon in the menu bar. |

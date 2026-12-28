@@ -306,25 +306,74 @@ mod mac {
     /// How long to wait for a freshly started Spotify before giving up.
     const WAKE_TIMEOUT: Duration = Duration::from_secs(25);
 
-    /// Fields come back separated by tabs. `is running` never launches Spotify.
-    const READ: &str = r#"if application "Spotify" is running then
-  tell application "Spotify"
-    set st to player state as string
-    if st is "stopped" then return "stopped"
-    set t to current track
-    return st & tab & (name of t) & tab & (artist of t) & tab & (album of t) & tab & ((duration of t) as string) & tab & ((player position) as string) & tab & (artwork url of t)
-  end tell
-end if
-return "off""#;
+    /// Fields come back separated by tabs. Only run while Spotify is running
+    /// (`tell` would launch it). Mind the names: `st` is a reserved word.
+    const READ: &str = r#"tell application "Spotify"
+  if player state is stopped then return "stopped"
+  set playState to "paused"
+  if player state is playing then set playState to "playing"
+  set theTrack to current track
+  return playState & tab & (name of theTrack) & tab & (artist of theTrack) & tab & (album of theTrack) & tab & ((duration of theTrack) as string) & tab & ((player position) as string) & tab & (artwork url of theTrack)
+end tell"#;
 
-    fn osascript(script: &str) -> Option<String> {
-        let out = Command::new("osascript").args(["-e", script]).output().ok()?;
-        out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+    /// macOS's "not allowed to send Apple events" error.
+    const DENIED: &str = "-1743";
+
+    /// Runs scripts, remembering whether macOS lets us control Spotify.
+    struct Script {
+        app: AppHandle,
+        blocked: bool,
+        last_error: String,
     }
 
-    /// Only talks to Spotify when it's already running (`tell` would launch it).
-    fn tell(command: &str) {
-        osascript(&format!(r#"if application "Spotify" is running then tell application "Spotify" to {command}"#));
+    impl Script {
+        fn run(&mut self, script: &str) -> Option<String> {
+            if !crate::launcher::is_running() {
+                return None;
+            }
+            let out = match Command::new("/usr/bin/osascript").args(["-e", script]).output() {
+                Ok(out) => out,
+                Err(e) => {
+                    self.report(e.to_string());
+                    return None;
+                }
+            };
+            if out.status.success() {
+                self.report(String::new());
+                return Some(String::from_utf8_lossy(&out.stdout).trim_end_matches(['\r', '\n']).to_string());
+            }
+            self.report(String::from_utf8_lossy(&out.stderr).trim().to_string());
+            None
+        }
+
+        /// Logs an error once, and tells the UI when permission is lost or granted.
+        fn report(&mut self, error: String) {
+            let blocked = error.contains(DENIED);
+            if blocked != self.blocked {
+                self.blocked = blocked;
+                self.emit_blocked();
+            }
+            if error != self.last_error {
+                if !error.is_empty() {
+                    crate::macos::log(&format!("spotify: {error}"));
+                }
+                self.last_error = error;
+            }
+        }
+
+        fn emit_blocked(&self) {
+            let _ = self.app.emit("spotify-blocked", self.blocked);
+        }
+
+        fn tell(&mut self, command: &str) {
+            if self.blocked {
+                // Pressing a button is the moment to show where the switch is.
+                let _ = Command::new("/usr/bin/open")
+                    .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
+                    .status();
+            }
+            self.run(&format!(r#"tell application "Spotify" to {command}"#));
+        }
     }
 
     /// AppleScript numbers use the system's decimal separator ("12,5" in many locales).
@@ -342,11 +391,11 @@ return "off""#;
         art_url: String,
     }
 
-    fn read() -> Option<Snap> {
-        let out = osascript(READ)?;
+    fn read(script: &mut Script) -> Option<Snap> {
+        let out = script.run(READ)?;
         let f: Vec<&str> = out.split('\t').collect();
         if f.len() < 7 {
-            return None; // "off" or "stopped"
+            return None; // "stopped"
         }
         Some(Snap {
             playing: f[0] == "playing",
@@ -378,6 +427,7 @@ return "off""#;
     }
 
     pub fn run(app: AppHandle, rx: Receiver<Cmd>) {
+        let mut script = Script { app: app.clone(), blocked: false, last_error: String::new() };
         let mut last = NowPlaying::default();
         let mut art_url = String::new();
         let mut art: Option<(String, Option<[String; 2]>)> = None;
@@ -386,31 +436,34 @@ return "off""#;
         loop {
             let mut force = false;
             match rx.recv_timeout(POLL) {
-                Ok(Cmd::Refresh) => force = true,
+                Ok(Cmd::Refresh) => {
+                    force = true;
+                    script.emit_blocked();
+                }
                 Ok(Cmd::PlayWhenReady) => {
                     play_by = Some(Instant::now() + WAKE_TIMEOUT);
                     let _ = app.emit("spotify-waking", true);
                 }
-                Ok(Cmd::TogglePlay) => tell("playpause"),
-                Ok(Cmd::Next) => tell("next track"),
-                Ok(Cmd::Previous) => tell("previous track"),
-                Ok(Cmd::Seek(ms)) => tell(&format!("set player position to {}", ms as f64 / 1000.0)),
+                Ok(Cmd::TogglePlay) => script.tell("playpause"),
+                Ok(Cmd::Next) => script.tell("next track"),
+                Ok(Cmd::Previous) => script.tell("previous track"),
+                Ok(Cmd::Seek(ms)) => script.tell(&format!("set player position to {}", ms as f64 / 1000.0)),
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => break,
             }
 
-            let snap = read();
+            let snap = read(&mut script);
 
             if let Some(deadline) = play_by {
                 // Spotify was just started: press play once it's ready.
                 let playing = snap.as_ref().is_some_and(|s| s.playing);
-                if !playing && crate::launcher::is_running() {
-                    tell("play");
+                if !playing && !script.blocked {
+                    script.tell("play");
                 }
-                if playing || Instant::now() > deadline {
+                if playing || script.blocked || Instant::now() > deadline {
                     play_by = None;
                     let _ = app.emit("spotify-waking", false);
-                    if !playing {
+                    if !playing && !script.blocked {
                         let _ = app.emit("toast", "Spotify took too long to start. Try again.");
                     }
                 }

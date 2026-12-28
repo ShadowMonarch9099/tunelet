@@ -110,6 +110,22 @@ jobs:
           releaseId: ${{ needs.release.outputs.id }}
           uploadUpdaterJson: false
 
+      # Launch the app on this Mac and click it. Also stops a release whose
+      # Mac app doesn't work from reaching the in-app updater.
+      - name: Try the Mac app
+        if: matrix.arch == 'macos-universal'
+        timeout-minutes: 10
+        run: bash scripts/macos-smoke.sh "src-tauri/target/${{ matrix.target }}/release/bundle/macos/Tunelet.app" smoke
+
+      - name: Upload Mac screenshots
+        if: always() && matrix.arch == 'macos-universal'
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-smoke
+          path: |
+            smoke/*.png
+            smoke/*.log
+
       - uses: actions/upload-artifact@v4
         with:
           name: tunelet-${{ matrix.arch }}

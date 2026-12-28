@@ -8,6 +8,8 @@ use tauri_plugin_global_shortcut::ShortcutState;
 mod colors;
 mod launcher;
 mod lyrics;
+#[cfg(target_os = "macos")]
+mod macos;
 mod media;
 mod settings;
 mod spotify;
@@ -122,31 +124,9 @@ mod native {
     }
 }
 
-/// macOS window tweaks: the bubble never takes keyboard focus from the app
-/// you're in (it can't become the "key" window until a card needs typing),
-/// and it shows on every desktop (Space). No Dock icon: see `setup`.
+/// macOS: a non-activating panel; see `macos.rs`.
 #[cfg(target_os = "macos")]
-mod native {
-    use tauri::WebviewWindow;
-
-    pub fn set_interactive(w: &WebviewWindow, interactive: bool) {
-        let _ = w.set_focusable(interactive);
-    }
-    pub fn show_no_activate(w: &WebviewWindow) {
-        let _ = w.show();
-        let _ = w.set_visible_on_all_workspaces(true);
-    }
-    pub fn hide(w: &WebviewWindow) {
-        let _ = w.hide();
-    }
-    pub fn is_visible(w: &WebviewWindow) -> bool {
-        w.is_visible().unwrap_or(false)
-    }
-    pub fn set_bounds(w: &WebviewWindow, x: i32, y: i32, width: i32, height: i32) {
-        let _ = w.set_size(tauri::PhysicalSize::new(width as u32, height as u32));
-        let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
-    }
-}
+use macos as native;
 
 #[cfg(not(any(windows, target_os = "macos")))]
 mod native {
@@ -170,6 +150,7 @@ mod native {
 fn show_widget(app: &AppHandle) {
     if let Some(w) = main_window(app) {
         native::show_no_activate(&w);
+        #[cfg(not(target_os = "macos"))] // the panel's level is set once, in `init`
         let _ = w.set_always_on_top(true);
     }
 }
@@ -195,7 +176,9 @@ fn hide_widget(app: AppHandle) {
 fn set_interactive(app: AppHandle, interactive: bool) {
     if let Some(w) = main_window(&app) {
         native::set_interactive(&w, interactive);
-        if interactive {
+        // macOS takes the keyboard in `set_interactive`; `set_focus` would also
+        // activate Tunelet and pull you out of the app you're in.
+        if interactive && !cfg!(target_os = "macos") {
             let _ = w.set_focus();
         }
     }
@@ -205,9 +188,14 @@ fn set_interactive(app: AppHandle, interactive: bool) {
 #[tauri::command]
 fn set_bounds(app: AppHandle, x: f64, y: f64, width: f64, height: f64) {
     if let Some(w) = main_window(&app) {
-        let s = w.scale_factor().unwrap_or(1.0);
-        let p = |v: f64| (v * s).round() as i32;
-        native::set_bounds(&w, p(x), p(y), p(width), p(height));
+        #[cfg(target_os = "macos")]
+        native::set_bounds(&w, x, y, width, height);
+        #[cfg(not(target_os = "macos"))]
+        {
+            let s = w.scale_factor().unwrap_or(1.0);
+            let p = |v: f64| (v * s).round() as i32;
+            native::set_bounds(&w, p(x), p(y), p(width), p(height));
+        }
     }
 }
 
@@ -360,6 +348,8 @@ pub fn run() {
                 .build(),
         )
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            native::init_log(app.handle());
             app.manage(media::start(app.handle().clone()));
             app.manage(spotify::Spotify::new());
             app.manage(settings::PendingUpdate::default());
@@ -370,9 +360,9 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             if let Some(w) = main_window(app.handle()) {
-                native::set_interactive(&w, false);
                 #[cfg(target_os = "macos")]
-                let _ = w.set_visible_on_all_workspaces(true);
+                native::init(&w);
+                native::set_interactive(&w, false);
             }
 
             // The window starts invisible. Show it, unless this is a start at

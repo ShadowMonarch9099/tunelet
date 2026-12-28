@@ -402,6 +402,7 @@
       listen<{ liked?: boolean; error?: string }>("like-result", (e) => app.likeResult(e.payload)),
       listen("open-search", () => openCard("search")),
       listen<boolean>("spotify-waking", (e) => (app.waking = e.payload)),
+      listen<boolean>("spotify-blocked", (e) => (app.blocked = e.payload)),
       listen<string>("toast", (e) => app.showToast(e.payload)),
       listen("open-settings", () => openCard("settings")),
       win.onMoved(async ({ payload }) => {

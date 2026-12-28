@@ -12,6 +12,9 @@ export default defineConfig(() => ({
   //
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
+  // macOS uses the system's WebKit, which is as old as the macOS it runs on
+  // (Safari 14 on macOS 11). Newer syntax there means a blank, invisible app.
+  build: process.env.TAURI_ENV_PLATFORM === "darwin" ? { target: "safari14" } : {},
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,
