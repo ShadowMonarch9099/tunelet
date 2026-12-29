@@ -1,6 +1,8 @@
 # Testing Tunelet on a Mac
 
-Thanks for testing! This is the first macOS build, so some things may not work yet. Please note what happens at each step (a screenshot or a short screen recording helps a lot).
+> **Status: beta, in progress.** The Mac version isn't ready for everyday use yet. In the current release, the menu and Spotify controls may not work; fixes are being tested.
+
+Thanks for testing! Expect some things not to work yet. Please note what happens at each step (a screenshot or a short screen recording helps a lot).
 
 You need: a Mac with macOS 11 or newer and the **Spotify desktop app** installed. Spotify Premium is only needed for part 3.
 

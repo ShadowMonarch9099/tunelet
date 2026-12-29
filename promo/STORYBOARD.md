@@ -21,7 +21,7 @@ One person, three looks. They swap with a circular wipe in Tunelet's colours, to
 | 7.5–17 s | **The problem** | A song they want to skip comes on. Smile drops; they hit Alt+Tab; the screen flips through windows, they lose their place, frustration builds (frown, steam, screen shake). It happens to each look in turn, faster each time. |
 | 17–20.5 s | **Reveal** | Cut to dark. The Pulse logo builds: ring sweeps round, bars bounce, "Tunelet" slides in. |
 | 20.5–37 s | **Montage (real app)** | Real recordings of Tunelet, each with a short caption: never leaves your app · one-click menu · search & play · colours match the album · synced lyrics · one key to hide. |
-| 37–42 s | **Payoff** | The character, cycling through all three looks, vibes happily with the Tunelet bubble beside their screen. End card: logo, "Free for Windows & Mac", GitHub link. |
+| 37–42 s | **Payoff** | The character, cycling through all three looks, vibes happily with the Tunelet bubble beside their screen. End card: logo, "Free for Windows", GitHub link. |
 
 ## Audio
 

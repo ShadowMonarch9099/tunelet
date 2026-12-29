@@ -1,7 +1,7 @@
 [package]
 name = "tunelet"
 version = "0.7.2"
-description = "A tiny always-on-top Spotify mini-player for Windows and macOS"
+description = "A tiny always-on-top Spotify mini-player for Windows (macOS beta in progress)"
 authors = ["ShadowMonarch9099"]
 edition = "2024"
 
