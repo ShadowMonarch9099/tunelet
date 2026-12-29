@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent;overflow:hidden}
+#t{position:absolute;border:0;background:transparent;color-scheme:normal}
+</style></head><body><iframe id="t" src="http://localhost:1420/" allowtransparency="true"></iframe>
+<script>const f=document.getElementById("t");
+addEventListener("message",(e)=>{const m=e.data;if(m&&m.type==="bounds")Object.assign(f.style,{left:m.x+"px",top:m.y+"px",width:m.w+"px",height:m.h+"px"})});</script></body></html>
