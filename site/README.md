@@ -20,6 +20,6 @@ npx serve site
 
 ## Change things
 
-- Promo video: replace `assets/promo.mp4` and its cover `assets/poster.jpg`.
+- Promo video: replace `assets/promo.mp4` and its cover `assets/promo-cover.jpg`, and raise the `?v=` number in `index.html`. `assets/poster.jpg` is the link preview image.
 - Fallback release (used only if GitHub can't be reached): `FALLBACK` at the top of `main.js`.
 - Share a link to a specific version: `https://your-site/?version=v0.7.1`.
