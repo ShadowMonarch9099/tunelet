@@ -25,7 +25,7 @@ A tiny, always-on-top Spotify mini-player for Windows: a round bubble with the a
 
 ## Install
 
-**New here? Follow the [step-by-step setup guide](docs/setup-guide.md)** for Windows and Mac: download, Spotify Client ID, and connecting, start to finish.
+**New here? Follow the [step-by-step setup guide](docs/setup-guide.md)** for Windows: download, Spotify Client ID, and connecting, start to finish.
 
 The easiest way: open **[tunelet-site.vercel.app](https://tunelet-site.vercel.app)** and click the download button. It picks the right installer for your computer, and you can choose an older version there too.
 
@@ -33,7 +33,8 @@ Or download the latest installer yourself from the [Releases](../../releases/lat
 
 - **Most PCs (Intel / AMD):** `Tunelet_x.y.z_x64-setup.exe`
 - **Snapdragon / ARM PCs:** `Tunelet_x.y.z_arm64-setup.exe`
-- **Mac (beta, macOS 11+, Apple Silicon or Intel):** `Tunelet_x.y.z_universal.dmg`. See the [setup guide](docs/setup-guide.md#mac) for the first-launch steps.
+
+> **Mac: beta, still in progress.** The Mac version isn't ready for everyday use yet: in the current release, the menu and Spotify controls may not work. Windows is the supported version for now.
 
 Windows may show **"Windows protected your PC"** because the app isn't code-signed. Click **More info → Run anyway**. No admin rights needed.
 
@@ -97,6 +98,7 @@ Release builds sign update files with the key in `%USERPROFILE%\.tauri\tunelet.k
 - [x] x64 + ARM64 installers, in-app updates
 - [x] Like button, your playlists, seek, volume, device switch
 - [x] Round bubble with radial menu and side cards
+- [ ] Mac version (beta, in progress)
 
 ## Tech
 

@@ -1,10 +1,12 @@
 # Tunelet setup guide (start to finish)
 
-About 5 minutes from zero to a working widget, on **Windows** or **Mac**.
+About 5 minutes from zero to a working widget on **Windows**.
+
+> **On a Mac?** The Mac version is a beta that's still in progress and isn't ready for everyday use. The Mac steps below are for people helping to test it.
 
 ## What you need
 
-- A **Windows 10 or 11** PC, or a **Mac with macOS 11 (Big Sur) or newer** (Apple Silicon or Intel)
+- A **Windows 10 or 11** PC (or, to test the Mac beta, a Mac with macOS 11 or newer)
 - The **Spotify desktop app**, installed and logged in
 - **Spotify Premium**, for search, playlists, likes, shuffle, volume and switching devices. Play/pause, skipping, lyrics and now-playing work on any account.
 
@@ -26,9 +28,9 @@ Open **https://github.com/ShadowMonarch9099/tunelet/releases/latest** and scroll
    - It installs just for you, with no admin password needed.
 3. A round **bubble** appears on your screen, with a Tunelet icon in the system tray (bottom right).
 
-### Mac
+### Mac (beta, in progress)
 
-> The Mac version is new (beta). If something doesn't work right, please [open an issue](https://github.com/ShadowMonarch9099/tunelet/issues) or tell whoever shared Tunelet with you.
+> **Not ready for everyday use yet.** In the current release, the menu and Spotify controls may not work on a Mac; fixes are being tested. If you're helping to test, please [open an issue](https://github.com/ShadowMonarch9099/tunelet/issues) with what you find.
 
 1. Download `Tunelet_x.y.z_universal.dmg`. It's one file for every Mac, Apple Silicon (M1–M4) and Intel.
 2. Open the `.dmg` and drag **Tunelet** into **Applications**.

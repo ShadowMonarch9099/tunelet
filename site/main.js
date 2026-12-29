@@ -9,7 +9,7 @@
 
   // Used when the GitHub API can't be reached (offline, rate-limited).
   // Files follow the release naming, so only the newest known tag is needed.
-  const FALLBACK = [{ tag: "v0.7.2", date: "2026-11-23", sizes: { x64: 2447720, arm64: 2200042, mac: 6654487 } }];
+  const FALLBACK = [{ tag: "v0.7.2", date: "2026-11-23", sizes: { x64: 2447720, arm64: 2200042 } }];
 
   const NOTE_COLOURS = ["#ffc93c", "#ffc93c", "#fff4e0", "#ff6a3d"];
   const NOTE_SHAPES = ["n-eighth", "n-beam", "n-quarter", "n-half", "n-eighth"];
@@ -25,7 +25,6 @@
 
   const ICONS = {
     windows: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.1 10.4 4v7.1H3zm8.3-1.2L21 2.5v8.6h-9.7zM3 12.9h7.4V20L3 18.9zm8.3 0H21v8.6l-9.7-1.4z"/></svg>',
-    mac: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>',
     down: '<svg viewBox="0 0 24 24"><path d="M12 4v13m0 0-5-5m5 5 5-5M5 20.5h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
@@ -73,7 +72,6 @@
       files: {
         x64: find(/_x64-setup\.exe$/i) || find(/_x64.*\.msi$/i),
         arm64: find(/_arm64-setup\.exe$/i),
-        mac: find(/universal\.dmg$/i) || find(/\.dmg$/i),
       },
     };
   }
@@ -87,7 +85,6 @@
         files: {
           x64: file(`Tunelet_${v}_x64-setup.exe`, sizes.x64),
           arm64: file(`Tunelet_${v}_arm64-setup.exe`, sizes.arm64),
-          mac: file(`Tunelet_${v}_universal.dmg`, sizes.mac),
         },
       };
     });
@@ -108,7 +105,7 @@
       const data = (await res.json())
         .filter((r) => !r.draft)
         .map(normalise)
-        .filter((r) => r.files.x64 || r.files.arm64 || r.files.mac);
+        .filter((r) => r.files.x64 || r.files.arm64);
       if (!data.length) throw new Error("no releases");
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data })); } catch (_) { /* ignore */ }
       return data;
@@ -173,9 +170,6 @@
     setDownload($('[data-dl="windows"]'), wf);
     $('[data-file="windows"]').textContent = wf ? `${wf.name} · ${fmtSize(wf.size)}` : `Not available in ${r.tag}`;
 
-    setDownload($('[data-dl="mac"]'), f.mac);
-    $('[data-file="mac"]').textContent = f.mac ? `${f.mac.name} · ${fmtSize(f.mac.size)}` : `Not available in ${r.tag}`;
-
     renderHero();
   }
 
@@ -191,16 +185,16 @@
       const archName = file && /arm64/i.test(file.name) ? "ARM" : "Intel / AMD";
       $("#heroMeta").innerHTML = `${r.tag} · ${archName} · ${fmtSize(file && file.size)} · <a href="#download">Other downloads</a>`;
     } else if (state.os === "mac") {
-      file = r.files.mac;
-      $("#heroLabel").textContent = "Download for Mac";
-      $("#heroIcon").innerHTML = ICONS.mac;
-      $("#heroMeta").innerHTML = `${r.tag} · Apple Silicon &amp; Intel · ${fmtSize(file && file.size)} · <a href="#download">Other downloads</a>`;
+      // The Mac beta isn't ready, so no direct download yet.
+      $("#heroLabel").textContent = "Get Tunelet";
+      $("#heroIcon").innerHTML = ICONS.down;
+      $("#heroMeta").innerHTML = 'Ready on Windows. The Mac version is a beta, still in progress.';
     } else {
       $("#heroLabel").textContent = "Get Tunelet";
       $("#heroIcon").innerHTML = ICONS.down;
       $("#heroMeta").innerHTML = state.os === "mobile"
-        ? "Tunelet is a desktop app. Open this page on your Windows PC or Mac."
-        : 'Free for Windows &amp; Mac · <a href="#download">All downloads</a>';
+        ? "Tunelet is a desktop app. Open this page on your Windows PC."
+        : 'Free for Windows · Mac in beta · <a href="#download">All downloads</a>';
     }
 
     if (file) {

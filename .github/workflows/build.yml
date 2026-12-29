@@ -35,9 +35,7 @@ jobs:
 
           Windows may say "Windows protected your PC" because the app isn't code-signed. Click **More info → Run anyway**.
 
-          **Mac (beta)**: macOS 11 or newer, Apple Silicon or Intel
-          - Download `Tunelet_*_universal.dmg` and drag Tunelet into Applications.
-          - The first time, macOS blocks it because it isn't signed with a paid Apple developer account: on macOS 15+ go to **System Settings → Privacy & Security → Open Anyway**; on older versions right-click Tunelet → **Open**.
+          **Mac (beta, in progress)**: not ready for everyday use yet; for testers only. See [how to test it](https://github.com/ShadowMonarch9099/tunelet/blob/main/docs/macos-testing.md).
 
           New to Tunelet? Follow the [setup guide](https://github.com/ShadowMonarch9099/tunelet/blob/main/docs/setup-guide.md) (download, Spotify Client ID, connecting).
           NOTES
