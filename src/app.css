@@ -12,9 +12,13 @@ html, body {
   overflow: hidden;
   color: #fff;
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Older WebKit (macOS) won't let you type in a field that isn't selectable. */
+input { -webkit-user-select: text; user-select: text; }
 
 .muted { opacity: 0.65; }
 .center { margin: auto; text-align: center; font-size: 13px; }

@@ -61,11 +61,11 @@ pub fn is_running() -> bool {
 
 #[cfg(target_os = "macos")]
 pub fn is_running() -> bool {
-    std::process::Command::new("pgrep")
-        .args(["-x", "Spotify"])
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+    use objc2_app_kit::NSRunningApplication;
+    use objc2_foundation::ns_string;
+    objc2::rc::autoreleasepool(|_| {
+        !NSRunningApplication::runningApplicationsWithBundleIdentifier(ns_string!("com.spotify.client")).is_empty()
+    })
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]

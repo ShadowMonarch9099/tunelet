@@ -15,6 +15,8 @@ You need: a Mac with macOS 11 or newer and the **Spotify desktop app** installed
    - If it says the app **"is damaged"**, open **Terminal** and run: `xattr -cr /Applications/Tunelet.app`, then open it again.
 3. A round bubble should appear in the middle of the screen. There should be **no Dock icon**, but there should be a Tunelet icon in the **menu bar** (top right).
 
+**Had an older Tunelet?** Quit it (menu bar icon → Quit Tunelet), replace it in Applications, then run `tccutil reset AppleEvents com.tunelet.app` in Terminal so macOS asks about Spotify again.
+
 ## 2. Basics (no Spotify login needed)
 
 Play a song in the Spotify app, then check each of these. Write down ✅ or ❌ with a note:
@@ -42,4 +44,5 @@ Play a song in the Spotify app, then check each of these. Write down ✅ or ❌ 
 ## 4. Send back
 
 - Your macOS version (Apple menu → About This Mac) and whether it's an Apple Silicon (M1/M2/M3/M4) or Intel Mac.
+- The log file: in Finder, **Go → Go to Folder**, paste `~/Library/Logs/com.tunelet.app/` and send `tunelet.log`.
 - The ✅ / ❌ list with notes, and screenshots of anything that looks wrong.

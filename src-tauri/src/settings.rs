@@ -145,7 +145,11 @@ fn apply_hotkeys(app: &AppHandle, s: &Settings) -> Vec<HotkeyError> {
         }
     }
     for e in &errors {
-        eprintln!("hotkey {:?} ({}) not registered: {}", e.action, e.combo, e.reason);
+        let msg = format!("hotkey {:?} ({}) not registered: {}", e.action, e.combo, e.reason);
+        #[cfg(target_os = "macos")]
+        crate::macos::log(&msg);
+        #[cfg(not(target_os = "macos"))]
+        eprintln!("{msg}");
     }
     errors
 }

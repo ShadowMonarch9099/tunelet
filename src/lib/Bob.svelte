@@ -2,7 +2,7 @@
   // The round widget: album art (spins like a vinyl while playing), a glow in
   // the album's colors, and a progress ring. Left-click opens the menu,
   // right-click plays/pauses, dragging moves the widget.
-  import { app } from "./app.svelte";
+  import { app, IS_MAC } from "./app.svelte";
   import { icon } from "./icons";
 
   let {
@@ -33,6 +33,7 @@
 
   function onpointerdown(e: PointerEvent) {
     if (e.button !== 0) return;
+    if (IS_MAC && e.ctrlKey) return; // Control-click is a right-click on a Mac
     down = { x: e.screenX, y: e.screenY };
     pressed = true;
     // Keep receiving moves and the release even when a quick flick leaves the
@@ -85,6 +86,8 @@
   style="--c1: {app.colors[0]}; --c2: {app.colors[1]}"
   title={open ? undefined : app.available
     ? `${app.title} — ${app.artist}\nClick: menu · Right-click: ${app.playing ? "pause" : "play"}`
+    : app.blocked
+      ? `${app.title}. Right-click to allow it in System Settings`
     : app.waking
       ? "Starting Spotify…"
       : `Tunelet — click for menu${app.canWake ? " · Right-click: start Spotify and play" : ""}`}
